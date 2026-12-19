@@ -21,7 +21,6 @@ fn create_app_icon() -> egui::IconData {
             let fx = x as f32 + 0.5;
             let fy = y as f32 + 0.5;
 
-            // Signed distance to a rounded square
             let dx = (fx - s * 0.5).abs() - (s * 0.5 - radius - 1.0);
             let dy = (fy - s * 0.5).abs() - (s * 0.5 - radius - 1.0);
             let dist = dx.max(0.0).hypot(dy.max(0.0)) + dx.max(dy).min(0.0) - radius;
@@ -31,7 +30,6 @@ fn create_app_icon() -> egui::IconData {
                 continue;
             }
 
-            // Crisp white ">_" prompt glyph
             let chevron_top = (fx >= 8.0 && fx <= 16.0) && ((fy - (fx + 3.0)).abs() <= 1.35);
             let chevron_bot = (fx >= 8.0 && fx <= 16.0) && ((fy - (29.0 - fx)).abs() <= 1.35);
             let underscore = (fx >= 17.5 && fx <= 24.5) && (fy >= 19.5 && fy <= 22.0);
@@ -44,11 +42,10 @@ fn create_app_icon() -> egui::IconData {
                 rgba[idx + 2] = 255;
                 rgba[idx + 3] = (alpha * 255.0) as u8;
             } else {
-                // Deep slate-indigo gradient
-                let t = fy / s;
-                rgba[idx] = (79.0 - t * 22.0) as u8;
-                rgba[idx + 1] = (70.0 - t * 18.0) as u8;
-                rgba[idx + 2] = (229.0 - t * 35.0) as u8;
+                let t = ((fx + fy) / (2.0 * s)).clamp(0.0, 1.0);
+                rgba[idx] = (26.0 + (0.0 - 26.0) * t) as u8;
+                rgba[idx + 1] = (115.0 + (191.0 - 115.0) * t) as u8;
+                rgba[idx + 2] = (232.0 + (165.0 - 232.0) * t) as u8;
                 rgba[idx + 3] = (alpha * 255.0) as u8;
             }
         }
@@ -64,8 +61,8 @@ fn create_app_icon() -> egui::IconData {
 fn main() -> eframe::Result<()> {
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_inner_size([560.0, 500.0])
-            .with_min_inner_size([500.0, 460.0])
+            .with_inner_size([560.0, 480.0])
+            .with_min_inner_size([510.0, 450.0])
             .with_decorations(false)
             .with_icon(Arc::new(create_app_icon())),
         ..Default::default()
@@ -82,22 +79,22 @@ fn main() -> eframe::Result<()> {
                 cc.egui_ctx.style_mut_of(t, |style| {
                     style.text_styles.insert(
                         TextStyle::Heading,
-                        FontId::new(16.0, FontFamily::Proportional),
+                        FontId::new(17.5, FontFamily::Proportional),
                     );
                     style
                         .text_styles
-                        .insert(TextStyle::Body, FontId::new(13.5, FontFamily::Proportional));
+                        .insert(TextStyle::Body, FontId::new(14.5, FontFamily::Proportional));
                     style.text_styles.insert(
                         TextStyle::Button,
-                        FontId::new(13.0, FontFamily::Proportional),
+                        FontId::new(14.0, FontFamily::Proportional),
                     );
                     style.text_styles.insert(
                         TextStyle::Monospace,
-                        FontId::new(12.0, FontFamily::Monospace),
+                        FontId::new(13.0, FontFamily::Monospace),
                     );
                     style.text_styles.insert(
                         TextStyle::Small,
-                        FontId::new(12.0, FontFamily::Proportional),
+                        FontId::new(13.0, FontFamily::Proportional),
                     );
                 });
             }

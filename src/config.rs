@@ -5,6 +5,7 @@ use std::path::PathBuf;
 #[derive(Clone, Default)]
 pub struct AppConfig {
     pub dark_mode: bool,
+    pub create_backup_on_import: bool,
 }
 
 impl AppConfig {
@@ -25,8 +26,10 @@ impl AppConfig {
             let key = raw_key.trim().trim_matches('"');
             let val = raw_val.trim().trim_end_matches(',').trim();
 
-            if key == "dark_mode" {
-                cfg.dark_mode = val == "true";
+            match key {
+                "dark_mode" => cfg.dark_mode = val == "true",
+                "create_backup_on_import" => cfg.create_backup_on_import = val == "true",
+                _ => {}
             }
         }
 
@@ -39,7 +42,10 @@ impl AppConfig {
             return;
         }
 
-        let body = format!("{{\n  \"dark_mode\": {}\n}}\n", self.dark_mode);
+        let body = format!(
+            "{{\n  \"dark_mode\": {},\n  \"create_backup_on_import\": {}\n}}\n",
+            self.dark_mode, self.create_backup_on_import
+        );
         let _ = fs::write(Self::config_path(), body);
     }
 }
