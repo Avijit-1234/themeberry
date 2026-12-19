@@ -41,7 +41,7 @@ If the backup option was checked during import, Themeberry saves your previous s
 Requires the Rust toolchain (`rustc` and `cargo`) on Windows.
 
 ```powershell
-git clone [https://github.com/Avijit-1234/themeberry.git](https://github.com/Avijit-1234/themeberry.git)
+git clone https://github.com/Avijit-1234/themeberry.git
 cd themeberry
 cargo test
 cargo build --release
