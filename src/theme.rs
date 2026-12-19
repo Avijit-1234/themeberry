@@ -14,6 +14,7 @@ const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 const MAGIC: &[u8; 6] = b"TBRY01";
 pub const THEME_EXT: &str = "tberry";
+pub const UNDO_FILENAME: &str = "undo-to-last.tberry";
 
 pub struct SyncReport {
     pub file_path: PathBuf,
@@ -42,10 +43,6 @@ pub fn app_data_dir() -> PathBuf {
     env::var_os("LOCALAPPDATA")
         .map(|base| PathBuf::from(base).join("Themeberry"))
         .unwrap_or_else(|| PathBuf::from("Themeberry"))
-}
-
-pub fn undo_file_path() -> PathBuf {
-    app_data_dir().join(format!("last_undo.{THEME_EXT}"))
 }
 
 fn temp_reg_path(name: &str) -> PathBuf {
@@ -241,18 +238,21 @@ pub fn export_theme_file(dest_file: &Path) -> Result<SyncReport, String> {
     })
 }
 
-pub fn import_theme_file(src_file: &Path, auto_backup: bool) -> Result<SyncReport, String> {
+pub fn import_theme_file(src_file: &Path, create_backup: bool) -> Result<SyncReport, String> {
     if !src_file.exists() {
         return Err(format!("Theme file not found: {}", src_file.display()));
     }
 
+    // Read and validate the incoming theme BEFORE writing undo-to-last.tberry
+    // so re-importing undo-to-last.tberry itself works safely.
     let raw = fs::read(src_file)
         .map_err(|e| format!("Could not read {}: {e}", src_file.display()))?;
     let (reg_bytes, shortcuts) = unpack_bundle(&raw)?;
     validate_reg_bytes(&reg_bytes)?;
 
-    let undo_path = if auto_backup {
-        let path = undo_file_path();
+    let undo_path = if create_backup {
+        let target_dir = src_file.parent().unwrap_or_else(|| Path::new("."));
+        let path = target_dir.join(UNDO_FILENAME);
         export_theme_file(&path)?;
         Some(path)
     } else {
